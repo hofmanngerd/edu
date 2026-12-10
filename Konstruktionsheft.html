@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Konstruktionsheft</title>
+<style>
+:root{--bar:#f5f6f8;--border:#d3d8e0;--ink:#1f2933;--muted:#5b6573;--accent:#1d6fd6;--accent-bg:#e2edfc}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+#bar{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 8px;background:var(--bar);border-bottom:1px solid var(--border);z-index:10;user-select:none;-webkit-user-select:none}
+.grp{display:flex;align-items:center;gap:4px;padding-right:8px;border-right:1px solid var(--border)}
+.grp:last-child{border-right:none}
+button{font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 9px;border:1px solid var(--border);background:#fff;border-radius:7px;cursor:pointer;color:var(--ink);white-space:nowrap}
+button:hover{background:#eef1f5}
+button.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{background:#185fb8}
+button:disabled{opacity:.4;cursor:default}
+button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sw{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--border);cursor:pointer;padding:0;flex:none}
+.sw.on{box-shadow:0 0 0 2px var(--accent)}
+#customColor{width:28px;height:28px;border:none;padding:0;background:none;cursor:pointer}
+.lbl{font-size:12px;color:var(--muted)}
+label.chk{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:3px;cursor:pointer}
+#width{width:90px}
+#widthDot{display:inline-block;border-radius:50%;background:var(--ink)}
+#dotBox{width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center}
+#zReset{min-width:62px;justify-content:center}
+#stage{position:fixed;left:0;right:0;bottom:0;top:48px}
+#cv{display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#hint{position:fixed;left:8px;bottom:8px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.88);padding:4px 8px;border-radius:6px;border:1px solid var(--border);pointer-events:none;max-width:calc(100% - 16px)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f2933;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:30}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#help{position:fixed;inset:0;background:rgba(20,25,35,.35);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+#help.show{display:flex}
+#help .card{background:#fff;border-radius:12px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:20px 24px;box-shadow:0 10px 40px rgba(0,0,0,.25);font-size:14px;line-height:1.5}
+#help h2{margin:0 0 8px;font-size:18px}
+#help h3{margin:14px 0 4px;font-size:15px}
+#help ul{margin:0;padding-left:20px}
+#help .close{float:right}
+</style>
+</head>
+<body>
+<div id="bar">
+  <div class="grp" id="modes">
+    <button data-mode="hand" title="Zeichenfläche verschieben"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4a1.5 1.5 0 0 1 3 0v7M14 10.5V5.5a1.5 1.5 0 0 1 3 0V11M17 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1.5a6 6 0 0 1-4.8-2.4L3.5 15a1.5 1.5 0 0 1 2.3-1.9L8 15"/></svg>Hand</button>
+    <button data-mode="pen" class="on" title="Stift"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.5L16 4.7l3.3 3.3L8.5 18.8z M14 6.7l3.3 3.3"/></svg>Stift</button>
+    <button data-mode="point" title="Punkt setzen"><svg viewBox="0 0 24 24"><path d="M6 6l8 8M14 6l-8 8"/><path d="M16 20h5" /></svg>Punkt</button>
+    <button data-mode="text" title="Beschriften (Text eintippen)"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Text</button>
+    <button data-mode="move" title="Gezeichnete Linien, Bögen, Punkte und Texte verschieben"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>Verschieben</button>
+    <button data-mode="eraser" title="Radierer"><svg viewBox="0 0 24 24"><path d="M4 16l9-9 6 6-6 6H7z M9 11l6 6 M8 21h12"/></svg>Radierer</button>
+  </div>
+  <div class="grp" id="colors"></div>
+  <div class="grp"><span class="lbl">Stärke</span><input type="range" id="width" min="1" max="10" value="2"><span id="dotBox"><span id="widthDot"></span></span></div>
+  <div class="grp">
+    <button id="tRuler" title="Lineal ein-/ausblenden"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>Lineal</button>
+    <button id="tGeo" title="Geodreieck ein-/ausblenden"><svg viewBox="0 0 24 24"><path d="M2 18h20L12 7z"/><path d="M9 18a3 3 0 0 1 6 0"/></svg>Geodreieck</button>
+    <button id="tCompass" title="Zirkel ein-/ausblenden"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.6"/><path d="M11.3 6L6 21M12.7 6L18 21M8 15.5h8"/></svg>Zirkel</button>
+    <button id="tSnap" class="on" title="Einrasten an Punkten und Schnittpunkten"><svg viewBox="0 0 24 24"><path d="M6 4v7a6 6 0 0 0 12 0V4h-4v7a2 2 0 0 1-4 0V4z M6 8h4 M14 8h4"/></svg>Einrasten</button>
+  </div>
+  <div class="grp">
+    <button id="zOut" title="Verkleinern">−</button>
+    <button id="zReset" title="Zurück auf 100 % (≈ Originalgröße am Monitor)">150 %</button>
+    <button id="zIn" title="Vergrößern">+</button>
+  </div>
+  <div class="grp">
+    <button id="bUndo" title="Rückgängig (Strg+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button id="bRedo" title="Wiederholen (Strg+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button id="bClear" title="Alles löschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+  </div>
+  <div class="grp">
+    <button id="bCopy" class="primary" title="Bild der Zeichenfläche in die Zwischenablage (Strg+C)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg>Kopieren</button>
+    <button id="bSave" title="Bild als PNG-Datei speichern"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PNG</button>
+    <label class="chk"><input type="checkbox" id="exGrid" checked>Karos</label>
+    <label class="chk"><input type="checkbox" id="exTools">Werkzeuge</label>
+  </div>
+  <div class="grp"><button id="bHelp" title="Hilfe">?</button></div>
+</div>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div id="hint"></div>
+<div id="toast"></div>
+<div id="help"><div class="card">
+  <button class="close" id="helpClose">Schließen</button>
+  <h2>Konstruktionsheft – Bedienung</h2>
+  <h3>Zeichenfläche</h3>
+  <ul>
+    <li>Karopapier mit 0,5 cm Kästchen. 100 % entspricht etwa der Originalgröße auf einem normalen Monitor.</li>
+    <li>Zoomen: Mausrad, Plus/Minus-Knöpfe oder mit zwei Fingern (Touch). Klick auf die Prozentanzeige setzt auf 100 % zurück.</li>
+    <li>Verschieben: Werkzeug „Hand“, rechte oder mittlere Maustaste gedrückt halten, Leertaste + Ziehen oder zwei Finger.</li>
+  </ul>
+  <h3>Lineal und Geodreieck</h3>
+  <ul>
+    <li>Am Körper anfassen und ziehen = verschieben.</li>
+    <li>Runder Griff ↻ = drehen (um den Nullpunkt, in 1°-Schritten; mit gedrückter Alt-Taste stufenlos). Doppelklick auf den Griff = zurück auf 0°.</li>
+    <li>Mit dem Stift dicht am Rand entlangfahren = exakt gerade Linie entlang der Kante. Die Länge wird beim Zeichnen angezeigt.</li>
+    <li>Wer direkt neben Lineal oder Geodreieck beschriften möchte, schiebt das Werkzeug kurz zur Seite oder blendet es aus.</li>
+    <li>Im Modus „Punkt“ an die Kante klicken = Markierung genau an der Kante (z. B. bei 4 cm).</li>
+  </ul>
+  <h3>Zirkel</h3>
+  <ul>
+    <li>Nadel oder Schenkel ziehen = Zirkel versetzen (Nadel rastet an Punkten/Schnittpunkten ein).</li>
+    <li>Bleistiftspitze ziehen = Radius einstellen (in mm-Schritten, Anzeige „r = … cm“).</li>
+    <li>Dunklen Griff oben drehen = Zirkel drehen. Gezeichnet wird nur, wenn der runde Schalter neben der Bleistiftspitze <b>grün</b> ist (antippen = ein/aus). So kann man den Zirkel erst in Position drehen und dann zeichnen.</li>
+  </ul>
+  <h3>Punkte, Radierer, Export</h3>
+  <ul>
+    <li>Punkt: Klick setzt ein Kreuz mit Namen (A, B, C …), mit „Einrasten“ genau auf Schnittpunkte. Klick auf einen vorhandenen Punkt = umbenennen.</li>
+    <li>Text: an eine Stelle klicken, z. B. Achsenbeschriftung eintippen, Enter. Die Schrift ist etwa ein Kästchen hoch. Klick auf einen vorhandenen Text = bearbeiten.</li>
+    <li>Verschieben: Linie, Bogen, Punkt oder Text anfassen und an eine andere Stelle ziehen. Fasst man eine Strecke an einem Endpunkt an, bewegt sich nur dieses Ende (Länge wird angezeigt). Ist „Einrasten“ an, landen die Punkte exakt auf Kästchen-Kreuzungen bzw. auf vorhandenen Punkten und Schnittpunkten.</li>
+    <li>Radierer: über Linien wischen löscht die ganze Linie bzw. den ganzen Bogen.</li>
+    <li>„Kopieren“ legt ein Bild des sichtbaren Ausschnitts in die Zwischenablage (Strg+C). Mit „Karos“/„Werkzeuge“ legst du fest, was mit aufs Bild kommt. Falls der Browser die Zwischenablage blockiert, wird stattdessen eine PNG-Datei gespeichert.</li>
+    <li>Die Zeichnung wird im Browser automatisch zwischengespeichert.</li>
+  </ul>
+</div></div>
+
+<script>
+(() => {
+'use strict';
+const CM = 37.7953;               // CSS-Pixel pro cm bei 96 dpi
+const KEY = 'konstruktionsheft-v1';
+const $ = id => document.getElementById(id);
+const canvas = $('cv'), ctx = canvas.getContext('2d');
+const stage = $('stage'), bar = $('bar');
+let W = 0, H = 0, DPR = 1;
+
+const view = { x: -1, y: -1, z: 1.5 };
+const S = () => CM * view.z;
+let objects = [];
+let undoStack = [], redoStack = [];
+let objVersion = 0;
+let mode = 'pen';
+let color = '#1f2933';
+let width = 0.04;
+let snapOn = true;
+const tools = {
+  ruler:   { visible: false, x: 0, y: 0, rot: 0 },
+  geo:     { visible: false, x: 0, y: 0, rot: 0 },
+  compass: { visible: false, nx: 0, ny: 0, px: 4, py: 0, draw: false }
+};
+let action = null, temp = null, snapMark = null, rotLabel = null;
+let hoverScreen = null, spaceDown = false, pinch = null, lastRot = null;
+const pointers = new Map();
+const noDrawPids = new Set(); // Finger, die gerade gezoomt haben, sollen danach nicht zeichnen
+
+/* ---------- Hilfsfunktionen ---------- */
+const toWorld = (sx, sy) => { const s = S(); return { x: view.x + sx / s, y: view.y + sy / s }; };
+const toScreen = (wx, wy) => { const s = S(); return { x: (wx - view.x) * s, y: (wy - view.y) * s }; };
+const rotPt = (x, y, a) => { const c = Math.cos(a), s = Math.sin(a); return { x: x * c - y * s, y: x * s + y * c }; };
+const toolToWorld = (t, lx, ly) => { const r = rotPt(lx, ly, t.rot * Math.PI / 180); return { x: t.x + r.x, y: t.y + r.y }; };
+const worldToTool = (t, wx, wy) => rotPt(wx - t.x, wy - t.y, -t.rot * Math.PI / 180);
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function segDist(p, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
+  let t = L ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / L : 0;
+  t = Math.max(0, Math.min(1, t));
+  return { d: Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy), t };
+}
+const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
+const TAU = Math.PI * 2;
+
+/* ---------- Werkzeug-Geometrie (Einheiten: cm) ---------- */
+const RULER = { x0: -0.5, x1: 15.5, h: 3 };
+const GEO = 8;
+const LEG = 6.4;      // Schenkellänge des Zirkels (cm)
+const RMAX = 12;     // größter einstellbarer Radius (cm)
+function rulerEdges(t) {
+  return [
+    [toolToWorld(t, RULER.x0, 0), toolToWorld(t, RULER.x1, 0)],
+    [toolToWorld(t, RULER.x0, -RULER.h), toolToWorld(t, RULER.x1, -RULER.h)]
+  ];
+}
+function rulerInside(t, w) { const l = worldToTool(t, w.x, w.y); return l.x >= RULER.x0 && l.x <= RULER.x1 && l.y >= -RULER.h && l.y <= 0; }
+const rulerHandle = t => toolToWorld(t, RULER.x1 + 0.9, -RULER.h / 2);
+function geoEdges(t) {
+  const A = toolToWorld(t, -GEO, 0), B = toolToWorld(t, GEO, 0), C = toolToWorld(t, 0, -GEO);
+  return [[A, B], [B, C], [C, A]];
+}
+function geoInside(t, w) { const l = worldToTool(t, w.x, w.y); return l.y <= 0 && Math.abs(l.x) - l.y <= GEO; }
+const geoHandle = t => toolToWorld(t, 0, -GEO - 1.1);
+
+function compassGeom(c) {
+  const N = { x: c.nx, y: c.ny }, P = { x: c.px, y: c.py };
+  const dx = P.x - N.x, dy = P.y - N.y, r = Math.hypot(dx, dy);
+  const ux = r < 1e-9 ? 1 : dx / r, uy = r < 1e-9 ? 0 : dy / r;
+  const h = Math.sqrt(Math.max(LEG * LEG - (r / 2) * (r / 2), 0.04));
+  const qx = uy, qy = -ux; // senkrecht
+  const M = { x: (N.x + P.x) / 2, y: (N.y + P.y) / 2 };
+  const Hh = { x: M.x + qx * h, y: M.y + qy * h };
+  const G = { x: Hh.x + qx * 1.4, y: Hh.y + qy * 1.4 };
+  return { N, P, H: Hh, G, M, qx, qy, r };
+}
+
+// Ein/Aus-Schalter des Zirkels: 30 px radial nach außen neben der Bleistiftspitze
+function compassToggleW(g) {
+  const s = S(), dx = g.P.x - g.N.x, dy = g.P.y - g.N.y, r = Math.hypot(dx, dy) || 1;
+  return { x: g.P.x + dx / r * 30 / s, y: g.P.y + dy / r * 30 / s };
+}
+
+/* ---------- Trefferprüfung Werkzeuge ---------- */
+function hitTools(w, edgeMode) {
+  const s = S(), tol = 16 / s;
+  const c = tools.compass;
+  if (c.visible) {
+    const g = compassGeom(c);
+    if (segDist(w, g.H, g.G).d < tol) return { tool: 'compass', part: 'grip' };
+    if (dist(w, compassToggleW(g)) < 14 / s) return { tool: 'compass', part: 'toggle' };
+    if (dist(w, g.P) < tol) return { tool: 'compass', part: 'pencil' };
+    if (dist(w, g.N) < tol) return { tool: 'compass', part: 'needle' };
+    if (segDist(w, g.N, g.H).d < 10 / s || segDist(w, g.H, g.P).d < 10 / s) return { tool: 'compass', part: 'leg' };
+  }
+  for (const name of ['geo', 'ruler']) {
+    const t = tools[name]; if (!t.visible) continue;
+    if (dist(w, name === 'geo' ? geoHandle(t) : rulerHandle(t)) < tol) return { tool: name, part: 'rotate' };
+  }
+  if (edgeMode) {
+    let best = null;
+    for (const name of ['geo', 'ruler']) {
+      const t = tools[name]; if (!t.visible) continue;
+      for (const [A, B] of (name === 'geo' ? geoEdges(t) : rulerEdges(t))) {
+        const r = segDist(w, A, B);
+        if (r.d < 20 / s && (!best || r.d < best.d)) best = { tool: name, part: 'edge', A, B, d: r.d };
+      }
+    }
+    if (best) return best;
+  }
+  if (tools.geo.visible && geoInside(tools.geo, w)) return { tool: 'geo', part: 'body' };
+  if (tools.ruler.visible && rulerInside(tools.ruler, w)) return { tool: 'ruler', part: 'body' };
+  return null;
+}
+
+/* ---------- Einrastpunkte ---------- */
+function angIn(o, a) {
+  const span = o.a1 - o.a0;
+  if (span >= TAU - 1e-9) return true;
+  let d = (a - o.a0) % TAU; if (d < 0) d += TAU;
+  return d <= span + 1e-6;
+}
+function segSeg(a, b, c, d) {
+  const rx = b.x - a.x, ry = b.y - a.y, sx = d.x - c.x, sy = d.y - c.y;
+  const den = rx * sy - ry * sx; if (Math.abs(den) < 1e-12) return null;
+  const qx = c.x - a.x, qy = c.y - a.y;
+  const t = (qx * sy - qy * sx) / den, u = (qx * ry - qy * rx) / den;
+  if (t < -1e-9 || t > 1 + 1e-9 || u < -1e-9 || u > 1 + 1e-9) return null;
+  return { x: a.x + t * rx, y: a.y + t * ry };
+}
+function circCirc(A, B, out) {
+  const dx = B.cx - A.cx, dy = B.cy - A.cy, d = Math.hypot(dx, dy);
+  if (d < 1e-9 || d > A.r + B.r || d < Math.abs(A.r - B.r)) return;
+  const a = (A.r * A.r - B.r * B.r + d * d) / (2 * d);
+  const h = Math.sqrt(Math.max(0, A.r * A.r - a * a));
+  const mx = A.cx + a * dx / d, my = A.cy + a * dy / d;
+  for (const sg of [1, -1]) {
+    const x = mx - sg * h * dy / d, y = my + sg * h * dx / d;
+    if (angIn(A, Math.atan2(y - A.cy, x - A.cx)) && angIn(B, Math.atan2(y - B.cy, x - B.cx))) out.push({ x, y });
+  }
+}
+function segCirc(L, C, out) {
+  const ax = L.x1 - C.cx, ay = L.y1 - C.cy, dx = L.x2 - L.x1, dy = L.y2 - L.y1;
+  const a = dx * dx + dy * dy, b = 2 * (ax * dx + ay * dy), c = ax * ax + ay * ay - C.r * C.r;
+  const disc = b * b - 4 * a * c; if (a < 1e-12 || disc < 0) return;
+  const sq = Math.sqrt(disc);
+  for (const t of [(-b - sq) / (2 * a), (-b + sq) / (2 * a)]) {
+    if (t < -1e-9 || t > 1 + 1e-9) continue;
+    const x = L.x1 + t * dx, y = L.y1 + t * dy;
+    if (angIn(C, Math.atan2(y - C.cy, x - C.cx))) out.push({ x, y });
+  }
+}
+let snapCache = null, snapCacheV = -1;
+function getSnapPoints() {
+  if (snapCacheV === objVersion && snapCache) return snapCache;
+  const pts = [], lines = [], arcs = [];
+  for (const o of objects) {
+    if (o.type === 'point') pts.push({ x: o.x, y: o.y });
+    else if (o.type === 'line') { pts.push({ x: o.x1, y: o.y1 }, { x: o.x2, y: o.y2 }); lines.push(o); }
+    else if (o.type === 'arc') arcs.push(o);
+  }
+  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+    const p = segSeg({ x: lines[i].x1, y: lines[i].y1 }, { x: lines[i].x2, y: lines[i].y2 }, { x: lines[j].x1, y: lines[j].y1 }, { x: lines[j].x2, y: lines[j].y2 });
+    if (p) pts.push(p);
+  }
+  for (let i = 0; i < arcs.length; i++) for (let j = i + 1; j < arcs.length; j++) circCirc(arcs[i], arcs[j], pts);
+  for (const l of lines) for (const a of arcs) segCirc(l, a, pts);
+  snapCache = pts; snapCacheV = objVersion;
+  return pts;
+}
+function findSnap(w, exclude) {
+  const tol = 12 / S(); let best = null, bd = tol;
+  for (const p of getSnapPoints()) {
+    if (exclude && dist(p, exclude) < 0.05) continue;
+    const d = dist(p, w); if (d < bd) { bd = d; best = p; }
+  }
+  return best ? { x: best.x, y: best.y } : null;
+}
+
+/* ---------- Objekte ---------- */
+function hitObj(o, w, tol) {
+  switch (o.type) {
+    case 'point': return dist(o, w) < tol + 0.1;
+    case 'text': { const b = textBox(o); return w.x >= b.x0 - tol && w.x <= b.x1 + tol && w.y >= b.y0 - tol && w.y <= b.y1 + tol; }
+    case 'line': return segDist(w, { x: o.x1, y: o.y1 }, { x: o.x2, y: o.y2 }).d < tol + o.width / 2;
+    case 'arc': {
+      const d = Math.hypot(w.x - o.cx, w.y - o.cy);
+      if (Math.abs(d - o.r) > tol + o.width / 2) return false;
+      return angIn(o, Math.atan2(w.y - o.cy, w.x - o.cx));
+    }
+    case 'stroke': {
+      const t = tol + o.width / 2, p = o.pts;
+      if (p.length === 1) return dist(p[0], w) < t;
+      for (let i = 1; i < p.length; i++) if (segDist(w, p[i - 1], p[i]).d < t) return true;
+      return false;
+    }
+  }
+  return false;
+}
+function textBox(o) {
+  ctx.save(); ctx.font = '500 100px system-ui, sans-serif';
+  const wpx = ctx.measureText(o.text).width; ctx.restore();
+  return { x0: o.x, x1: o.x + wpx / 100 * o.size, y0: o.y - o.size * 0.8, y1: o.y + o.size * 0.2 };
+}
+let editor = null;
+function openTextEditor(w) {
+  closeTextEditor(true);
+  const ex = [...objects].reverse().find(o => o.type === 'text' && hitObj(o, w, 0.05));
+  const size = ex ? ex.size : 0.42;           // Schrifthöhe ≈ ein Kästchen
+  const pos = ex ? { x: ex.x, y: ex.y } : { x: w.x, y: w.y + size * 0.35 };
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.value = ex ? ex.text : ''; inp.id = 'textEditor';
+  const sp = toScreen(pos.x, pos.y), px = size * S(), r = canvas.getBoundingClientRect();
+  Object.assign(inp.style, {
+    position: 'fixed', left: (r.left + sp.x - 4) + 'px', top: (r.top + sp.y - px * 1.05) + 'px',
+    font: '500 ' + px + 'px system-ui, sans-serif', color: ex ? ex.color : color, padding: '0 3px',
+    border: '1.5px dashed #1d6fd6', borderRadius: '4px', background: 'rgba(255,255,255,.9)', outline: 'none',
+    minWidth: '2.5em', width: Math.max(3, inp.value.length + 2) + 'ch', zIndex: 20, height: (px * 1.3) + 'px'
+  });
+  inp.oninput = () => { inp.style.width = Math.max(3, inp.value.length + 2) + 'ch'; };
+  inp.onkeydown = ev => {
+    ev.stopPropagation();
+    if (ev.key === 'Enter') closeTextEditor(true);
+    else if (ev.key === 'Escape') closeTextEditor(false);
+  };
+  inp.onblur = () => setTimeout(() => closeTextEditor(true), 0);
+  editor = { inp, ex, pos, size };
+  if (ex) { ex._hidden = true; req(); }
+  document.body.appendChild(inp); inp.focus(); inp.select();
+}
+function closeTextEditor(commit) {
+  if (!editor) return;
+  const { inp, ex, pos, size } = editor; editor = null;
+  const t = inp.value.trim(); inp.remove();
+  if (ex) delete ex._hidden;
+  if (commit) {
+    if (ex && t !== ex.text) { pushUndo(); if (t) ex.text = t; else objects.splice(objects.indexOf(ex), 1); changed(); }
+    else if (!ex && t) { pushUndo(); objects.push({ type: 'text', x: pos.x, y: pos.y, text: t, color, size }); changed(); }
+  }
+  req();
+}
+function nextLabel() {
+  const used = new Set(objects.filter(o => o.type === 'point').map(o => o.label));
+  for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') if (!used.has(c)) return c;
+  let i = 1; while (used.has('P' + i)) i++; return 'P' + i;
+}
+function pushUndo() { undoStack.push(JSON.stringify(objects)); if (undoStack.length > 300) undoStack.shift(); redoStack = []; }
+function changed() { objVersion++; updateUndoButtons(); scheduleSave(); req(); }
+function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify(objects)); objects = JSON.parse(undoStack.pop()); changed(); }
+function redo() { if (!redoStack.length) return; undoStack.push(JSON.stringify(objects)); objects = JSON.parse(redoStack.pop()); changed(); }
+function updateUndoButtons() { $('bUndo').disabled = !undoStack.length; $('bRedo').disabled = !redoStack.length; }
+
+function placePoint(w, preSnapped) {
+  const tol = 10 / S();
+  if (!preSnapped) {
+    const ex = objects.find(o => o.type === 'point' && dist(o, w) < tol);
+    if (ex) {
+      const n = prompt('Bezeichnung des Punktes:', ex.label);
+      if (n !== null && n.trim()) { pushUndo(); ex.label = n.trim(); changed(); }
+      return;
+    }
+  }
+  let p = w;
+  if (!preSnapped && snapOn) { const sn = findSnap(w); if (sn) p = sn; }
+  pushUndo();
+  objects.push({ type: 'point', x: p.x, y: p.y, label: nextLabel(), color });
+  changed();
+}
+function eraseAt(w) {
+  const tol = 10 / S(), n = objects.length;
+  objects = objects.filter(o => !hitObj(o, w, tol));
+  if (objects.length !== n) { action.changed = true; objVersion++; }
+}
+
+/* ---------- Zeichnen ---------- */
+let needsDraw = false;
+function req() {
+  if (needsDraw) return; needsDraw = true;
+  requestAnimationFrame(() => { needsDraw = false; render(ctx, W, H, DPR, { ui: true, grid: true, tools: true }); });
+}
+function render(c, w, h, dpr, opt) {
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
+  if (opt.grid) drawGrid(c, w, h);
+  for (const o of objects) if (!o._hidden) drawObj(c, o);
+  if (temp) drawObj(c, temp);
+  if (opt.tools) {
+    if (tools.ruler.visible) drawRuler(c, tools.ruler, opt.ui);
+    if (tools.geo.visible) drawGeo(c, tools.geo, opt.ui);
+    if (tools.compass.visible) drawCompass(c, opt.ui);
+  }
+  if (opt.ui) drawUI(c);
+}
+function drawGrid(c, w, h) {
+  const s = S(); let step = 0.5; while (step * s < 6) step *= 2;
+  c.beginPath();
+  for (let i = Math.ceil(view.x / step); ; i++) {
+    const X = Math.round((i * step - view.x) * s) + 0.5; if (X > w + 1) break;
+    c.moveTo(X, 0); c.lineTo(X, h);
+  }
+  for (let i = Math.ceil(view.y / step); ; i++) {
+    const Y = Math.round((i * step - view.y) * s) + 0.5; if (Y > h + 1) break;
+    c.moveTo(0, Y); c.lineTo(w, Y);
+  }
+  c.strokeStyle = '#bfd0e3'; c.lineWidth = 1; c.stroke();
+}
+function drawObj(c, o) {
+  const s = S();
+  c.strokeStyle = o.color; c.fillStyle = o.color;
+  c.lineWidth = Math.max(1, o.width * s); c.lineCap = 'round'; c.lineJoin = 'round';
+  if (o.type === 'line') {
+    const a = toScreen(o.x1, o.y1), b = toScreen(o.x2, o.y2);
+    c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+  } else if (o.type === 'arc') {
+    const p = toScreen(o.cx, o.cy);
+    c.beginPath(); c.arc(p.x, p.y, o.r * s, o.a0, o.a1); c.stroke();
+  } else if (o.type === 'stroke') {
+    const p = o.pts.map(q => toScreen(q.x, q.y));
+    if (p.length === 1) { c.beginPath(); c.arc(p[0].x, p[0].y, c.lineWidth / 2, 0, TAU); c.fill(); return; }
+    c.beginPath(); c.moveTo(p[0].x, p[0].y);
+    for (let i = 1; i < p.length - 1; i++) c.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
+    c.lineTo(p[p.length - 1].x, p[p.length - 1].y); c.stroke();
+  } else if (o.type === 'text') {
+    const p = toScreen(o.x, o.y);
+    c.font = '500 ' + (o.size * s) + 'px system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.fillText(o.text, p.x, p.y);
+  } else if (o.type === 'point') {
+    const p = toScreen(o.x, o.y), k = 5;
+    c.lineWidth = 1.8;
+    c.beginPath(); c.moveTo(p.x - k, p.y - k); c.lineTo(p.x + k, p.y + k); c.moveTo(p.x + k, p.y - k); c.lineTo(p.x - k, p.y + k); c.stroke();
+    c.font = '600 17px system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.fillText(o.label, p.x + 7, p.y - 7);
+  }
+}
+function txt(c, str, x, y, px, s) {
+  c.save(); c.translate(x, y); c.scale(1 / s, 1 / s);
+  c.font = px + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(str, 0, 0); c.restore();
+}
+function drawRuler(c, t, ui) {
+  const s = S(), o = toScreen(t.x, t.y);
+  c.save(); c.translate(o.x, o.y); c.rotate(t.rot * Math.PI / 180); c.scale(s, s);
+  c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = 8;
+  c.beginPath(); c.rect(RULER.x0, -RULER.h, RULER.x1 - RULER.x0, RULER.h);
+  c.fillStyle = 'rgba(225,238,252,.42)'; c.fill();
+  c.shadowColor = 'transparent';
+  c.lineWidth = 1.3 / s; c.strokeStyle = '#3d5a80'; c.stroke();
+  const mm = 0.1 * s >= 3;
+  c.beginPath();
+  for (let i = 0; i <= 150; i++) {
+    if (!mm && i % 5) continue;
+    const x = i / 10, L = i % 10 === 0 ? 0.55 : i % 5 === 0 ? 0.38 : 0.22;
+    c.moveTo(x, 0); c.lineTo(x, -L);
+    c.moveTo(x, -RULER.h); c.lineTo(x, -RULER.h + L);
+  }
+  c.lineWidth = 1 / s; c.strokeStyle = '#1f2933'; c.stroke();
+  const px = 0.32 * s;
+  if (px >= 6) {
+    c.fillStyle = '#1f2933';
+    for (let k = 0; k <= 15; k++) { txt(c, String(k), k, -0.85, px, s); txt(c, String(k), k, -RULER.h + 0.85, px, s); }
+    txt(c, 'cm', 15, -RULER.h / 2, px * 0.8, s);
+  }
+  c.restore();
+  if (ui) drawHandle(c, toolToWorld(t, RULER.x1, -RULER.h / 2), rulerHandle(t), action && action.type === 'rotate' && action.tool === 'ruler');
+}
+function drawGeo(c, t, ui) {
+  const s = S(), o = toScreen(t.x, t.y);
+  c.save(); c.translate(o.x, o.y); c.rotate(t.rot * Math.PI / 180); c.scale(s, s);
+  c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = 8;
+  c.beginPath(); c.moveTo(-GEO, 0); c.lineTo(GEO, 0); c.lineTo(0, -GEO); c.closePath();
+  c.fillStyle = 'rgba(225,238,252,.42)'; c.fill();
+  c.shadowColor = 'transparent';
+  c.lineWidth = 1.3 / s; c.strokeStyle = '#3d5a80'; c.stroke();
+  // Hilfslinien
+  c.beginPath();
+  for (let k = 1; k <= 4; k++) { const half = GEO - k - 2.8; if (half > 0.2) { c.moveTo(-half, -k); c.lineTo(half, -k); } }
+  c.moveTo(0, -0.5); c.lineTo(0, -5.7);
+  c.lineWidth = 0.8 / s; c.strokeStyle = 'rgba(61,90,128,.45)'; c.stroke();
+  c.beginPath(); c.arc(0, 0, 0.5, Math.PI, TAU); c.lineWidth = 1 / s; c.strokeStyle = '#1f2933'; c.stroke();
+  // cm-Skala
+  const mm = 0.1 * s >= 3;
+  c.beginPath();
+  for (let i = -70; i <= 70; i++) {
+    if (!mm && i % 5) continue;
+    const x = i / 10, L = i % 10 === 0 ? 0.55 : i % 5 === 0 ? 0.38 : 0.22;
+    c.moveTo(x, 0); c.lineTo(x, -L);
+  }
+  // Winkelskala
+  const ticks = [];
+  for (let d = 0; d <= 180; d++) {
+    const th = d * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+    const te = (GEO - 0.15 * Math.SQRT2) / (Math.abs(cs) + sn);
+    if (te * sn < 0.95) continue;
+    if (!mm && d % 5) continue;
+    const L = d % 10 === 0 ? 0.6 : d % 5 === 0 ? 0.4 : 0.22;
+    c.moveTo(te * cs, -te * sn); c.lineTo((te - L) * cs, -(te - L) * sn);
+    if (d % 10 === 0) ticks.push({ d, te, cs, sn });
+  }
+  c.lineWidth = 1 / s; c.strokeStyle = '#1f2933'; c.stroke();
+  const px = 0.32 * s, pa = 0.25 * s;
+  if (px >= 6) {
+    c.fillStyle = '#1f2933';
+    for (let k = -7; k <= 7; k++) txt(c, String(Math.abs(k)), k, -0.85, px, s);
+  }
+  if (pa >= 6) {
+    for (const k of ticks) {
+      if (k.d === 0 || k.d === 180) continue;
+      const t1 = k.te - 0.95, t2 = k.te - 1.5;
+      c.fillStyle = '#1f2933'; txt(c, String(k.d), t1 * k.cs, -t1 * k.sn, pa, s);
+      if (t2 * k.sn > 0.95) { c.fillStyle = '#b4372b'; txt(c, String(180 - k.d), t2 * k.cs, -t2 * k.sn, pa, s); }
+    }
+  }
+  c.restore();
+  if (ui) drawHandle(c, toolToWorld(t, 0, -GEO), geoHandle(t), action && action.type === 'rotate' && action.tool === 'geo');
+}
+function drawHandle(c, anchorW, hw, active) {
+  const a = toScreen(anchorW.x, anchorW.y), p = toScreen(hw.x, hw.y);
+  c.save();
+  c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(p.x, p.y); c.strokeStyle = 'rgba(29,111,214,.6)'; c.lineWidth = 1.5; c.stroke();
+  c.beginPath(); c.arc(p.x, p.y, 13, 0, TAU); c.fillStyle = active ? '#1d6fd6' : '#fff'; c.fill();
+  c.lineWidth = 1.5; c.strokeStyle = '#1d6fd6'; c.stroke();
+  const ic = active ? '#fff' : '#1d6fd6';
+  c.beginPath(); c.arc(p.x, p.y, 6, -Math.PI * 0.9, Math.PI * 0.6); c.strokeStyle = ic; c.lineWidth = 1.8; c.stroke();
+  const an = Math.PI * 0.6, ex = p.x + 6 * Math.cos(an), ey = p.y + 6 * Math.sin(an);
+  const tx = -Math.sin(an), ty = Math.cos(an), nx = Math.cos(an), ny = Math.sin(an);
+  c.beginPath(); c.moveTo(ex + tx * 4, ey + ty * 4); c.lineTo(ex + nx * 3.5 - tx, ey + ny * 3.5 - ty); c.lineTo(ex - nx * 3.5 - tx, ey - ny * 3.5 - ty); c.closePath();
+  c.fillStyle = ic; c.fill();
+  c.restore();
+}
+function line(c, a, b, w, col) { c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.lineWidth = w; c.strokeStyle = col; c.stroke(); }
+function drawCompass(c, ui) {
+  const g = compassGeom(tools.compass), s = S();
+  const N = toScreen(g.N.x, g.N.y), P = toScreen(g.P.x, g.P.y), Hh = toScreen(g.H.x, g.H.y), G = toScreen(g.G.x, g.G.y);
+  const toward = (a, b, len) => { const d = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: a.x + (b.x - a.x) / d * len, y: a.y + (b.y - a.y) / d * len }; };
+  const nTip = toward(N, Hh, Math.min(0.9 * s, dist(N, Hh) * 0.3));
+  const pTip = toward(P, Hh, Math.min(1.0 * s, dist(P, Hh) * 0.3));
+  const lead = toward(P, pTip, Math.min(0.3 * s, dist(P, pTip)));
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.globalAlpha = 0.92;
+  c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 6; c.shadowOffsetY = 2;
+  line(c, Hh, nTip, 8, '#7b8796'); line(c, Hh, pTip, 8, '#7b8796');
+  c.shadowColor = 'transparent';
+  line(c, nTip, N, 2, '#2b2f36');
+  line(c, pTip, lead, 5, '#d9b26a');
+  line(c, lead, P, 2.5, tools.compass.draw ? color : '#b8c0cb');
+  line(c, Hh, G, 10, '#2f3742');
+  c.beginPath(); c.arc(Hh.x, Hh.y, 8, 0, TAU); c.fillStyle = '#a3adba'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#3e4652'; c.stroke();
+  c.globalAlpha = 1;
+  c.restore();
+  if (ui) {
+    const lp = toScreen(g.M.x - g.qx * 0.9, g.M.y - g.qy * 0.9);
+    badge(c, 'r = ' + fmt(g.r) + ' cm', lp.x, lp.y);
+    drawCompassToggle(c, toScreen(...Object.values(compassToggleW(g))), tools.compass.draw, g);
+  }
+}
+function drawCompassToggle(c, p, on, g) {
+  c.save();
+  c.beginPath(); c.arc(p.x, p.y, 13, 0, TAU);
+  c.fillStyle = on ? '#15803d' : '#fff'; c.fill();
+  c.lineWidth = 1.5; c.strokeStyle = on ? '#15803d' : '#8a94a3'; c.stroke();
+  // kleines Bleistift-Symbol
+  const ic = on ? '#fff' : '#8a94a3';
+  c.translate(p.x, p.y); c.rotate(-Math.PI / 4);
+  c.fillStyle = ic; c.fillRect(-5, -2, 8, 4);
+  c.beginPath(); c.moveTo(3, -2); c.lineTo(7, 0); c.lineTo(3, 2); c.closePath(); c.fill();
+  c.rotate(Math.PI / 4);
+  if (!on) { c.beginPath(); c.moveTo(-7, 7); c.lineTo(7, -7); c.strokeStyle = '#c0392b'; c.lineWidth = 2; c.stroke(); }
+  c.restore();
+}
+function badge(c, text, x, y) {
+  c.save(); c.font = '600 13px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const w = c.measureText(text).width + 12;
+  c.fillStyle = 'rgba(255,255,255,.93)'; c.strokeStyle = '#1d6fd6'; c.lineWidth = 1;
+  c.beginPath(); if (c.roundRect) c.roundRect(x - w / 2, y - 11, w, 22, 5); else c.rect(x - w / 2, y - 11, w, 22);
+  c.fill(); c.stroke();
+  c.fillStyle = '#1d6fd6'; c.fillText(text, x, y + 0.5); c.restore();
+}
+/* ---------- Verschieben von Objekten ---------- */
+let hoverObj = null;
+function findObjAt(w) {
+  const tol = 10 / S();
+  for (let i = objects.length - 1; i >= 0; i--) if (hitObj(objects[i], w, tol)) return objects[i];
+  return null;
+}
+function lineEndAt(o, w) {
+  if (!o || o.type !== 'line') return 0;
+  const tol = 14 / S(), d1 = dist(w, { x: o.x1, y: o.y1 }), d2 = dist(w, { x: o.x2, y: o.y2 });
+  if (Math.min(d1, d2) > tol) return 0;
+  return d1 <= d2 ? 1 : 2;
+}
+const GRID = 0.5;
+// Punkt einrasten: zuerst an Punkte/Schnittpunkte anderer Objekte, sonst auf Kästchen-Kreuzungen
+function snapPos(q) {
+  if (!snapOn) return { x: q.x, y: q.y, m: null };
+  const sn = findSnap(q);
+  if (sn) return { x: sn.x, y: sn.y, m: sn };
+  return { x: Math.round(q.x / GRID) * GRID, y: Math.round(q.y / GRID) * GRID, m: null };
+}
+function refPoint(o, w) {
+  switch (o.type) {
+    case 'line': return dist(w, { x: o.x1, y: o.y1 }) <= dist(w, { x: o.x2, y: o.y2 }) ? { x: o.x1, y: o.y1 } : { x: o.x2, y: o.y2 };
+    case 'arc': return { x: o.cx, y: o.cy };
+    case 'stroke': return { x: o.pts[0].x, y: o.pts[0].y };
+    default: return { x: o.x, y: o.y };
+  }
+}
+function translateObj(o, dx, dy) {
+  switch (o.type) {
+    case 'line': o.x1 += dx; o.y1 += dy; o.x2 += dx; o.y2 += dy; break;
+    case 'arc': o.cx += dx; o.cy += dy; break;
+    case 'stroke': for (const q of o.pts) { q.x += dx; q.y += dy; } break;
+    default: o.x += dx; o.y += dy;
+  }
+}
+function startObjMove(w) {
+  const o = findObjAt(w); if (!o) return false;
+  const idx = objects.indexOf(o), before = JSON.stringify(objects);
+  objects.splice(idx, 1); objVersion++;        // eigenes Objekt nicht als Einrastpunkt verwenden
+  temp = o; hoverObj = null;
+  const end = lineEndAt(o, w);
+  if (end) action = { type: 'objend', o, idx, before, end };
+  else action = { type: 'objmove', o, idx, before, start: w, orig: JSON.parse(JSON.stringify(o)), ref: refPoint(o, w) };
+  canvas.style.cursor = 'grabbing';
+  return true;
+}
+function updateObjMove(w) {
+  const a = action;
+  if (a.type === 'objend') {
+    const p = snapPos(w); snapMark = p.m;
+    if (a.end === 1) { a.o.x1 = p.x; a.o.y1 = p.y; } else { a.o.x2 = p.x; a.o.y2 = p.y; }
+    return;
+  }
+  const o = JSON.parse(JSON.stringify(a.orig));
+  const p = snapPos({ x: a.ref.x + w.x - a.start.x, y: a.ref.y + w.y - a.start.y }); snapMark = p.m;
+  translateObj(o, p.x - a.ref.x, p.y - a.ref.y);
+  Object.assign(a.o, o);
+}
+function endObjMove() {
+  const a = action;
+  objects.splice(a.idx, 0, a.o);
+  if (JSON.stringify(objects) !== a.before) { undoStack.push(a.before); redoStack = []; }
+  changed();
+}
+function drawHighlight(c, o) {
+  const s = S();
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  if (o.type === 'point' || o.type === 'text') {
+    const b = o.type === 'text' ? textBox(o) : { x0: o.x - 0.2, x1: o.x + 0.2, y0: o.y - 0.2, y1: o.y + 0.2 };
+    const p0 = toScreen(b.x0, b.y0), p1 = toScreen(b.x1, b.y1);
+    c.fillStyle = 'rgba(29,111,214,.15)'; c.strokeStyle = 'rgba(29,111,214,.8)'; c.lineWidth = 1.5;
+    c.fillRect(p0.x - 4, p0.y - 4, p1.x - p0.x + 8, p1.y - p0.y + 8); c.strokeRect(p0.x - 4, p0.y - 4, p1.x - p0.x + 8, p1.y - p0.y + 8);
+  } else {
+    const h = Object.assign({}, o, { color: 'rgba(29,111,214,.35)', width: o.width + 10 / s });
+    drawObj(c, h);
+  }
+  if (o.type === 'line') for (const q of [{ x: o.x1, y: o.y1 }, { x: o.x2, y: o.y2 }]) {
+    const p = toScreen(q.x, q.y);
+    c.beginPath(); c.arc(p.x, p.y, 6, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#1d6fd6'; c.stroke();
+  }
+  c.restore();
+}
+function drawUI(c) {
+  if (mode === 'move') {
+    if (hoverObj && !action) drawHighlight(c, hoverObj);
+    if (action && (action.type === 'objmove' || action.type === 'objend')) drawHighlight(c, action.o);
+  }
+  if (action && action.type === 'objend' && hoverScreen) {
+    const o = action.o;
+    badge(c, fmt(Math.hypot(o.x2 - o.x1, o.y2 - o.y1)) + ' cm', hoverScreen.x + 34, hoverScreen.y - 22);
+  }
+  if (snapMark) {
+    const p = toScreen(snapMark.x, snapMark.y);
+    c.beginPath(); c.arc(p.x, p.y, 8, 0, TAU); c.lineWidth = 2; c.strokeStyle = '#e8590c'; c.stroke();
+  }
+  if (rotLabel) {
+    const t = tools[rotLabel.tool], hp = rotLabel.tool === 'geo' ? geoHandle(t) : rulerHandle(t), p = toScreen(hp.x, hp.y);
+    badge(c, (Number.isInteger(t.rot) ? t.rot : fmt(t.rot)) + '°', p.x, p.y - 28);
+  }
+  if (temp && temp.type === 'line' && hoverScreen) {
+    const len = Math.hypot(temp.x2 - temp.x1, temp.y2 - temp.y1);
+    badge(c, fmt(len) + ' cm', hoverScreen.x + 34, hoverScreen.y - 22);
+  }
+  if (mode === 'eraser' && hoverScreen && !pinch) {
+    c.beginPath(); c.arc(hoverScreen.x, hoverScreen.y, 10, 0, TAU); c.lineWidth = 1.5; c.strokeStyle = '#5b6573'; c.stroke();
+  }
+}
+
+/* ---------- Zeiger-Ereignisse ---------- */
+function startPinch() {
+  if (action && (action.type === 'objmove' || action.type === 'objend')) endObjMove();
+  for (const id of pointers.keys()) noDrawPids.add(id);
+  const [a, b] = [...pointers.values()];
+  pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: view.z, wm: toWorld((a.x + b.x) / 2, (a.y + b.y) / 2) };
+  action = null; temp = null; snapMark = null; rotLabel = null;
+}
+function updatePinch() {
+  const [a, b] = [...pointers.values()];
+  view.z = clampZ(pinch.z0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d0);
+  const s = S(); view.x = pinch.wm.x - (a.x + b.x) / 2 / s; view.y = pinch.wm.y - (a.y + b.y) / 2 / s;
+  updateZoomLabel(); req();
+}
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+['touchstart', 'touchmove', 'touchend'].forEach(t => canvas.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
+canvas.addEventListener('selectstart', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch' && action && action.type === 'stroke' && action.ptype === 'pen') return; // Handballen ignorieren
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  const sp = { x: e.offsetX, y: e.offsetY };
+  pointers.set(e.pointerId, sp);
+  hoverScreen = sp;
+  if (pointers.size === 2) { startPinch(); req(); return; }
+  if (pointers.size > 2 || pinch) return;
+  const w = toWorld(sp.x, sp.y);
+  if (e.button === 1 || e.button === 2 || spaceDown) { action = { type: 'pan', last: sp }; canvas.style.cursor = 'grabbing'; return; }
+  if (e.button !== 0) return;
+  const hit = hitTools(w, mode === 'pen' || mode === 'point');
+  if (hit) { startToolAction(hit, w); if (action) { action.pid = e.pointerId; action.ptype = e.pointerType; } req(); return; }
+  if (mode === 'pen') { action = { type: 'stroke', pid: e.pointerId, ptype: e.pointerType }; temp = { type: 'stroke', pts: [w], color, width }; addStrokeSamples(e); }
+  else if (mode === 'text') { action = { type: 'textclick', w }; }
+  else if (mode === 'point') action = { type: 'pointclick', w, pre: false };
+  else if (mode === 'eraser') { action = { type: 'erase', before: JSON.stringify(objects), changed: false, last: w }; eraseAt(w); }
+  else if (mode === 'move' && startObjMove(w)) { action.pid = e.pointerId; }
+  else { action = { type: 'pan', last: sp }; canvas.style.cursor = 'grabbing'; }
+  req();
+});
+function startToolAction(hit, w) {
+  const now = performance.now();
+  if (hit.part === 'rotate') {
+    const t = tools[hit.tool];
+    if (lastRot && lastRot.tool === hit.tool && now - lastRot.time < 350) { t.rot = 0; lastRot = null; action = { type: 'noop' }; return; }
+    lastRot = { tool: hit.tool, time: now };
+    action = { type: 'rotate', tool: hit.tool, a0: Math.atan2(w.y - t.y, w.x - t.x), r0: t.rot };
+    rotLabel = { tool: hit.tool }; return;
+  }
+  if (hit.part === 'body') { const t = tools[hit.tool]; action = { type: 'move', tool: hit.tool, dx: w.x - t.x, dy: w.y - t.y }; canvas.style.cursor = 'grabbing'; return; }
+  if (hit.part === 'edge') {
+    const t0 = edgeParam(hit, w);
+    const p = { x: hit.A.x + (hit.B.x - hit.A.x) * t0, y: hit.A.y + (hit.B.y - hit.A.y) * t0 };
+    if (mode === 'point') { action = { type: 'pointclick', w: p, pre: true }; return; }
+    action = { type: 'edge', A: hit.A, B: hit.B, t0 };
+    temp = { type: 'line', x1: p.x, y1: p.y, x2: p.x, y2: p.y, color, width };
+    return;
+  }
+  const c = tools.compass;
+  if (hit.part === 'grip') {
+    action = { type: 'arc', base: Math.atan2(c.py - c.ny, c.px - c.nx), prev: Math.atan2(w.y - c.ny, w.x - c.nx), cum: 0, min: 0, max: 0, r: Math.hypot(c.px - c.nx, c.py - c.ny) };
+    return;
+  }
+  if (hit.part === 'toggle') {
+    c.draw = !c.draw; action = { type: 'noop' }; scheduleSave();
+    toast(c.draw ? 'Zirkel zeichnet ✎' : 'Zirkel zeichnet nicht (nur drehen)');
+    return;
+  }
+  if (hit.part === 'pencil') { action = { type: 'cpencil' }; return; }
+  action = { type: 'cmove', dx: w.x - c.nx, dy: w.y - c.ny, vx: c.px - c.nx, vy: c.py - c.ny };
+}
+function edgeParam(e, w) {
+  let q = w;
+  if (snapOn) { const sn = findSnap(w); if (sn && segDist(sn, e.A, e.B).d < 12 / S()) { q = sn; snapMark = sn; } }
+  return segDist(q, e.A, e.B).t;
+}
+canvas.addEventListener('pointermove', e => {
+  const sp = { x: e.offsetX, y: e.offsetY };
+  if (action && action.pid !== undefined && e.pointerId !== action.pid) return;
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, sp);
+  hoverScreen = sp;
+  if (pinch) { if (pointers.size >= 2) updatePinch(); return; }
+  const w = toWorld(sp.x, sp.y);
+  if (!action) {
+    // Manche Stift-/Touch-Treiber melden das Aufsetzen verspätet: Bewegungen mit gedrückter Spitze trotzdem als Strich beginnen
+    if ((e.buttons & 1) && mode === 'pen' && e.pointerType !== 'mouse' && !noDrawPids.has(e.pointerId) && !hitTools(w, true)) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      pointers.set(e.pointerId, sp);
+      action = { type: 'stroke', pid: e.pointerId, ptype: e.pointerType };
+      temp = { type: 'stroke', pts: [w], color, width };
+      addStrokeSamples(e); req(); return;
+    }
+    updateCursor(w);
+    if (mode === 'move') { const ho = hitTools(w, false) ? null : findObjAt(w); if (ho !== hoverObj) hoverObj = ho; }
+    if (mode === 'point' && snapOn) snapMark = findSnap(w);
+    else if (snapMark) snapMark = null;
+    req(); return;
+  }
+  const s = S();
+  switch (action.type) {
+    case 'pan':
+      view.x -= (sp.x - action.last.x) / s; view.y -= (sp.y - action.last.y) / s; action.last = sp; break;
+    case 'stroke': addStrokeSamples(e); break;
+    case 'erase': {
+      const steps = Math.max(1, Math.ceil(dist(action.last, w) * s / 4));
+      for (let i = 1; i <= steps; i++) eraseAt({ x: action.last.x + (w.x - action.last.x) * i / steps, y: action.last.y + (w.y - action.last.y) * i / steps });
+      action.last = w; break;
+    }
+    case 'move': { const t = tools[action.tool]; t.x = w.x - action.dx; t.y = w.y - action.dy; break; }
+    case 'rotate': {
+      const t = tools[action.tool];
+      let deg = action.r0 + (Math.atan2(w.y - t.y, w.x - t.x) - action.a0) * 180 / Math.PI;
+      deg = e.altKey ? Math.round(deg * 10) / 10 : Math.round(deg);
+      t.rot = ((deg % 360) + 360) % 360; break;
+    }
+    case 'edge': {
+      snapMark = null;
+      const t1 = edgeParam(action, w);
+      temp.x2 = action.A.x + (action.B.x - action.A.x) * t1; temp.y2 = action.A.y + (action.B.y - action.A.y) * t1; break;
+    }
+    case 'arc': {
+      const c = tools.compass;
+      const a = Math.atan2(w.y - c.ny, w.x - c.nx);
+      let d = a - action.prev; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
+      action.cum += d; action.prev = a;
+      action.min = Math.min(action.min, action.cum); action.max = Math.max(action.max, action.cum);
+      const ang = action.base + action.cum;
+      c.px = c.nx + action.r * Math.cos(ang); c.py = c.ny + action.r * Math.sin(ang);
+      const a0 = action.base + action.min; let a1 = action.base + action.max; if (a1 - a0 > TAU) a1 = a0 + TAU;
+      if (c.draw && action.r > 0.05) temp = { type: 'arc', cx: c.nx, cy: c.ny, r: action.r, a0, a1, color, width };
+      break;
+    }
+    case 'cpencil': {
+      const c = tools.compass, N = { x: c.nx, y: c.ny };
+      let p = null;
+      const sn = snapOn ? findSnap(w, N) : null;
+      if (sn) { p = sn; snapMark = sn; }
+      else {
+        snapMark = null;
+        const dx = w.x - c.nx, dy = w.y - c.ny, r = Math.hypot(dx, dy), rq = Math.max(0.1, Math.round(r * 10) / 10);
+        p = r > 1e-9 ? { x: c.nx + dx * rq / r, y: c.ny + dy * rq / r } : { x: c.nx + rq, y: c.ny };
+      }
+      const dx = p.x - c.nx, dy = p.y - c.ny, r = Math.hypot(dx, dy), RMAX_ = RMAX;
+      if (r > RMAX_) p = { x: c.nx + dx / r * RMAX_, y: c.ny + dy / r * RMAX_ };
+      c.px = p.x; c.py = p.y; break;
+    }
+    case 'objmove': case 'objend': updateObjMove(w); break;
+    case 'cmove': {
+      const c = tools.compass;
+      let n = { x: w.x - action.dx, y: w.y - action.dy };
+      if (snapOn) { const sn = findSnap(n); snapMark = sn; if (sn) n = sn; }
+      c.nx = n.x; c.ny = n.y; c.px = n.x + action.vx; c.py = n.y + action.vy; break;
+    }
+  }
+  req();
+});
+function addStrokeSamples(e) {
+  if (!temp || temp.type !== 'stroke') return;
+  let evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+  if (!evs.length) evs = [e];
+  const r = canvas.getBoundingClientRect(), s = S();
+  for (const ev of evs) {
+    const w = toWorld(ev.clientX - r.left, ev.clientY - r.top);
+    if (dist(temp.pts[temp.pts.length - 1], w) * s > 0.5) temp.pts.push(w);
+  }
+}
+function endPointer(e) {
+  noDrawPids.delete(e.pointerId);
+  if (!pointers.has(e.pointerId)) return;
+  if (action && action.type === 'stroke' && e.pointerId === action.pid) addStrokeSamples(e);
+  pointers.delete(e.pointerId);
+  if (pinch) { if (pointers.size < 2) { pinch = null; action = null; } return; }
+  endAction();
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !action) { hoverScreen = null; req(); } });
+function endAction() {
+  if (!action) return;
+  const s = S();
+  switch (action.type) {
+    case 'stroke': if (temp) { pushUndo(); objects.push(temp); changed(); } break;
+    case 'edge': if (temp && Math.hypot(temp.x2 - temp.x1, temp.y2 - temp.y1) * s > 2) { pushUndo(); objects.push(temp); changed(); } break;
+    case 'arc': if (temp && (temp.a1 - temp.a0) * temp.r * s > 2) { pushUndo(); objects.push(temp); changed(); } break;
+    case 'objmove': case 'objend': endObjMove(); break;
+    case 'erase': if (action.changed) { undoStack.push(action.before); redoStack = []; changed(); } break;
+    case 'pointclick': { const a = action; setTimeout(() => placePoint(a.w, a.pre), 0); break; }
+    case 'textclick': { const a = action; setTimeout(() => openTextEditor(a.w), 0); break; }
+  }
+  action = null; temp = null; snapMark = null; rotLabel = null;
+  if (hoverScreen) updateCursor(toWorld(hoverScreen.x, hoverScreen.y));
+  scheduleSave(); req();
+}
+function updateCursor(w) {
+  if (spaceDown) { canvas.style.cursor = 'grab'; return; }
+  if (mode === 'text' && !hitTools(w, false)) { canvas.style.cursor = 'text'; return; }
+  const hit = hitTools(w, mode === 'pen' || mode === 'point');
+  let cur;
+  if (hit) cur = hit.part === 'edge' ? 'crosshair' : (hit.part === 'rotate' || hit.part === 'grip') ? 'grab' : (hit.part === 'pencil' || hit.part === 'toggle') ? 'pointer' : 'move';
+  else if (mode === 'move') { const o = findObjAt(w); cur = o ? (lineEndAt(o, w) ? 'pointer' : 'move') : 'grab'; }
+  else cur = mode === 'hand' ? 'grab' : mode === 'eraser' ? 'none' : 'crosshair';
+  canvas.style.cursor = cur;
+}
+
+/* ---------- Zoom ---------- */
+const clampZ = z => Math.max(0.25, Math.min(6, z));
+function zoomAt(sx, sy, f) {
+  closeTextEditor(true);
+  const w = toWorld(sx, sy);
+  view.z = clampZ(view.z * f);
+  const s = S(); view.x = w.x - sx / s; view.y = w.y - sy / s;
+  updateZoomLabel(); scheduleSave(); req();
+}
+function updateZoomLabel() { $('zReset').textContent = Math.round(view.z * 100) + ' %'; }
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const f = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015));
+  zoomAt(e.offsetX, e.offsetY, f);
+}, { passive: false });
+$('zIn').onclick = () => zoomAt(W / 2, H / 2, 1.25);
+$('zOut').onclick = () => zoomAt(W / 2, H / 2, 0.8);
+$('zReset').onclick = () => zoomAt(W / 2, H / 2, 1 / view.z);
+
+/* ---------- Werkzeugleiste ---------- */
+const HINTS = {
+  hand: 'Hand: Zeichenfläche verschieben · Werkzeuge am Körper ziehen · Mausrad = Zoom',
+  pen: 'Stift: freihand zeichnen · dicht an der Kante von Lineal/Geodreieck entlang = gerade Linie · Mausrad = Zoom',
+  point: 'Punkt: Klick setzt einen benannten Punkt (rastet an Schnittpunkten ein) · Klick auf einen Punkt = umbenennen',
+  move: 'Verschieben: Linie, Bogen, Punkt oder Text anfassen und ziehen · Endpunkt einer Strecke ziehen = nur dieses Ende bewegen · mit „Einrasten“ genau auf Kästchenlinien',
+  eraser: 'Radierer: über Linien, Bögen, Punkte oder Texte wischen',
+  text: 'Text: an die gewünschte Stelle klicken, eintippen, Enter · Klick auf einen Text = bearbeiten'
+};
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('hint').textContent = HINTS[m] + ' · „?“ = Hilfe';
+  snapMark = null; hoverObj = null; req();
+}
+document.querySelectorAll('#modes button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
+const COLORS = [['#1f2933', 'Schwarz'], ['#6b7280', 'Grau (Bleistift)'], ['#1d4ed8', 'Blau'], ['#dc2626', 'Rot'], ['#15803d', 'Grün'], ['#ea580c', 'Orange'], ['#7c3aed', 'Lila']];
+const colorBox = $('colors');
+COLORS.forEach(([c, n]) => {
+  const b = document.createElement('button'); b.className = 'sw'; b.style.background = c; b.title = n; b.dataset.color = c;
+  b.onclick = () => setColor(c); colorBox.appendChild(b);
+});
+const cc = document.createElement('input'); cc.type = 'color'; cc.id = 'customColor'; cc.title = 'Eigene Farbe';
+cc.oninput = () => setColor(cc.value); colorBox.appendChild(cc);
+function setColor(c) {
+  color = c;
+  colorBox.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', b.dataset.color === c));
+  updateWidthDot(); scheduleSave(); req();
+}
+const widthIn = $('width');
+function updateWidthDot() {
+  const d = $('widthDot'), px = Math.max(2, Math.min(16, width * S()));
+  d.style.width = d.style.height = px + 'px'; d.style.background = color;
+}
+widthIn.oninput = () => { width = widthIn.value * 0.02; updateWidthDot(); scheduleSave(); };
+
+function toggleTool(name, btn) {
+  const t = tools[name]; t.visible = !t.visible;
+  if (t.visible) {
+    const c = toWorld(W / 2, H / 2), tl = toWorld(0, 0), br = toWorld(W, H);
+    if (name === 'ruler') { t.x = tl.x + 1.5; t.y = tl.y + 4.5; t.rot = 0; }
+    else if (name === 'geo') { t.x = Math.max(c.x, br.x - 9); t.y = br.y - 1; t.rot = 0; }
+    else { t.nx = c.x - 2; t.ny = Math.max(tl.y + 8, c.y + 2); t.px = t.nx + 4; t.py = t.ny; }
+  }
+  btn.classList.toggle('on', t.visible); scheduleSave(); req();
+}
+$('tRuler').onclick = function () { toggleTool('ruler', this); };
+$('tGeo').onclick = function () { toggleTool('geo', this); };
+$('tCompass').onclick = function () { toggleTool('compass', this); };
+$('tSnap').onclick = function () { snapOn = !snapOn; this.classList.toggle('on', snapOn); snapMark = null; req(); };
+
+$('bUndo').onclick = undo;
+$('bRedo').onclick = redo;
+$('bClear').onclick = () => {
+  if (!objects.length) return;
+  if (confirm('Gesamte Zeichnung löschen? (Lässt sich mit „Rückgängig“ wiederherstellen.)')) { pushUndo(); objects = []; changed(); }
+};
+$('bHelp').onclick = () => $('help').classList.add('show');
+$('helpClose').onclick = () => $('help').classList.remove('show');
+$('help').onclick = e => { if (e.target.id === 'help') $('help').classList.remove('show'); };
+
+/* ---------- Export ---------- */
+function makeExportCanvas() {
+  const scale = Math.max(2, DPR), c = document.createElement('canvas');
+  c.width = Math.round(W * scale); c.height = Math.round(H * scale);
+  render(c.getContext('2d'), W, H, scale, { ui: false, grid: $('exGrid').checked, tools: $('exTools').checked });
+  return c;
+}
+function fileName() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `konstruktion_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}.png`;
+}
+function download(blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName();
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function copyImage() {
+  const c = makeExportCanvas();
+  const blobP = new Promise(res => c.toBlob(res, 'image/png'));
+  try {
+    if (!navigator.clipboard || !window.ClipboardItem) throw new Error('no clipboard');
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })]);
+    toast('Bild in die Zwischenablage kopiert ✓');
+  } catch (err) {
+    const b = await blobP; download(b);
+    toast('Zwischenablage nicht verfügbar – Bild wurde als PNG gespeichert.');
+  }
+}
+$('bCopy').onclick = copyImage;
+$('bSave').onclick = () => makeExportCanvas().toBlob(b => { download(b); toast('PNG gespeichert ✓'); }, 'image/png');
+let toastT = null;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+
+/* ---------- Tastatur ---------- */
+const isInput = el => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
+window.addEventListener('keydown', e => {
+  if (isInput(e.target) && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+  else if (mod && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
+  else if (mod && k === 'c') { if (!String(window.getSelection())) { e.preventDefault(); copyImage(); } }
+  else if (e.code === 'Space') { e.preventDefault(); if (!spaceDown) { spaceDown = true; if (!action) canvas.style.cursor = 'grab'; } }
+  else if (k === 'escape') { $('help').classList.remove('show'); }
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space') { spaceDown = false; if (hoverScreen && !action) updateCursor(toWorld(hoverScreen.x, hoverScreen.y)); }
+});
+
+/* ---------- Speichern ---------- */
+let saveT = null;
+function scheduleSave() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify({ objects, tools, view, color, w: widthIn.value, snapOn })); } catch (_) {}
+  }, 400);
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (!d) return;
+    if (Array.isArray(d.objects)) objects = d.objects;
+    if (d.tools) for (const n of ['ruler', 'geo', 'compass']) Object.assign(tools[n], d.tools[n] || {});
+    if (d.view) Object.assign(view, d.view);
+    if (d.color) color = d.color;
+    if (d.w) { widthIn.value = d.w; width = d.w * 0.02; }
+    if (typeof d.snapOn === 'boolean') snapOn = d.snapOn;
+    const cp = tools.compass, cr = Math.hypot(cp.px - cp.nx, cp.py - cp.ny);
+    if (cr > RMAX) { cp.px = cp.nx + (cp.px - cp.nx) / cr * RMAX; cp.py = cp.ny + (cp.py - cp.ny) / cr * RMAX; }
+  } catch (_) {}
+}
+
+/* ---------- Größe ---------- */
+function resize() {
+  stage.style.top = bar.offsetHeight + 'px';
+  DPR = window.devicePixelRatio || 1;
+  W = stage.clientWidth; H = stage.clientHeight;
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  req();
+}
+if (window.ResizeObserver) new ResizeObserver(resize).observe(bar);
+window.addEventListener('resize', resize);
+
+/* ---------- Start ---------- */
+load();
+$('tRuler').classList.toggle('on', tools.ruler.visible);
+$('tGeo').classList.toggle('on', tools.geo.visible);
+$('tCompass').classList.toggle('on', tools.compass.visible);
+$('tSnap').classList.toggle('on', snapOn);
+setColor(color);
+setMode('pen');
+updateZoomLabel();
+updateUndoButtons();
+resize();
+})();
+</script>
+</body>
+</html>
